@@ -1,18 +1,19 @@
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. FLOATER.
+       PROGRAM-ID. INTERPOL.
 
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-       SELECT Data-File ASSIGN TO "f.dat"
+       SELECT Data-File ASSIGN TO "f.txt"
               FILE STATUS IS FILE-CHECK-KEY
-              ORGANIZATION IS SEQUENTIAL.
+              ORGANIZATION IS LINE SEQUENTIAL.
 
        DATA DIVISION.
        FILE SECTION.
        FD Data-File.
        01 Data-Record.
             05 x	PIC 999V999999.
+            05 filler   PIC X.
             05 f	PIC 999V999999.
 
        WORKING-STORAGE SECTION.
@@ -55,8 +56,6 @@
        01 end-of-file	PIC X VALUE 'N'.
        01 eof-flag 	PIC X VALUE 'N'.
 
-       01 NEWLINE-UNIX	PIC X VALUE X'0A'.
-
        PROCEDURE DIVISION.
 
        ACCEPT X-EVALUATE-FIXED FROM COMMAND-LINE.
@@ -73,9 +72,7 @@
 
        PERFORM P-LOOP VARYING K FROM 1 BY 1 UNTIL K = RECORD-COUNT + 1.
 
-       DISPLAY "********************"
-       DISPLAY "P("X-EVALUATE-FIXED") = " P
-       DISPLAY "********************"
+       DISPLAY P
 
        STOP RUN.
 
@@ -86,13 +83,9 @@
                            (RECORD-COUNT + 1) / 2
                            SET eof-flag TO 'Y'
                      NOT AT END
-                           IF FIXEDX(1:1)=NEWLINE-UNIX
-                                  CONTINUE
-                           ELSE
                                   ADD 1 TO RECORD-COUNT
                                   MOVE FIXEDX TO X-RECORD(RECORD-COUNT)
                                   MOVE FIXEDF TO DD-RECORD(RECORD-COUNT)
-                           END-IF
               END-READ.
 
        DD-CALCULATE.
